@@ -166,7 +166,7 @@ function searchAll(){
 function copy(s){navigator.clipboard.writeText(s).then(()=>toast('已複製 '+s))}
 function toast(s){const e=document.getElementById('toast');e.textContent=s;e.style.display='block';setTimeout(()=>e.style.display='none',1400)}
 function fail(e){console.error(e);toast('讀取失敗，請重新整理')}
-function formatDateTime(s){try{const d=new Date(s);if(isNaN(d))return s;return d.toLocaleString('zh-TW',{hour12:false})}catch(_){return s}}
+function formatDateTime(s){try{const d=new Date(s);if(isNaN(d))return s;return d.toLocaleString('zh-TW',{hour12:false,timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(_){return s}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function attr(s){return esc(s)}
 function jsq(s){return String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,' ')}
