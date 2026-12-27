@@ -1,23 +1,109 @@
 <!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>星星小隊｜家庭版</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:540px;padding:0 17px 120px;background:#faf9f4;color:#233d38;font:17px system-ui,sans-serif}button,input{font:inherit;font-weight:700;color:inherit;border:0;border-radius:15px;padding:12px;background:white;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.96)}header,section,article,nav,aside{display:flex;align-items:center;gap:10px}header{height:72px;font-size:22px;font-weight:900}header button{margin-left:auto;background:none;font-size:15px}section button,nav button{flex:1}section button{border:2px solid #ebeae3}.active,.add{background:#176954;color:white;border-color:#176954}aside{position:relative;overflow:hidden;background:#ffe59b;margin-top:15px;border-radius:24px;padding:19px;height:157px}aside svg{position:absolute;right:0;bottom:0;height:100%}aside div{position:relative;font-weight:750}strong{font-size:42px;letter-spacing:-2px}h2{font-size:21px;margin:24px 0 13px}small{font-size:14px;color:#60746b;font-weight:500}article{background:white;margin:9px 0;padding:12px;border:1px solid #eceae1;border-radius:19px;box-shadow:0 3px 5px #233d3805}article b{flex:1;overflow-wrap:anywhere}i{font-style:normal;background:#fff1d8;font-size:25px;width:46px;text-align:center;line-height:46px;border-radius:15px}article:nth-child(even) i{background:#e2f4ec}article:nth-child(3n) i{background:#eeeaff}article button{background:#edf4ee;min-width:83px;padding:12px 8px}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,540px);background:white;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #173e3210;border-radius:22px 22px 0 0}nav button{font-size:16px;padding:9px 0}nav svg{display:block;margin:0 auto 4px}nav .on{background:#e3f3e9;color:#12624e}dialog{width:min(92%,400px);border:none;border-radius:24px;padding:22px;color:inherit}dialog::backdrop{background:#123c3666}input{width:100%;background:#f5f5ef;margin:5px 0 14px}dialog h2{margin-top:0}footer{text-align:center;margin:20px 0}#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#233d38;color:white;padding:12px 20px;border-radius:24px;white-space:nowrap;pointer-events:none}
-[hidden]{display:none!important}#appName{overflow-wrap:anywhere;line-height:1.15}#customHero{position:absolute;right:12px;bottom:10px;font-size:102px;line-height:1.15;opacity:.85;filter:drop-shadow(0 4px 1px #ad7b3830)}.icon-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-height:164px;overflow:auto;padding:4px;border-radius:12px;background:#f8f9f2}.icon-option{padding:6px 0;font-size:25px;line-height:1.2;border:2px solid transparent}.icon-option.chosen{border-color:#198268;background:#dff4df}.pick-wrap{margin:8px 0 16px}.pick-wrap .icon-toggle{width:100%;text-align:left;font-weight:800;cursor:pointer;padding:10px;background:#f2f7eb;border-radius:12px}.pick-wrap output{font-weight:900;margin-left:8px}dialog{max-height:88dvh;overflow:auto}#pairEntry{flex-direction:column;align-items:stretch}#pairEntry label{width:100%}</style>
+[hidden]{display:none!important}#appName{overflow-wrap:anywhere;line-height:1.15}#customHero{position:absolute;right:12px;bottom:10px;font-size:102px;line-height:1.15;opacity:.85;filter:drop-shadow(0 4px 1px #ad7b3830)}.icon-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-height:164px;overflow:auto;padding:4px;border-radius:12px;background:#f8f9f2}.icon-option{padding:6px 0;font-size:25px;line-height:1.2;border:2px solid transparent}.icon-option.chosen{border-color:#198268;background:#dff4df}.pick-wrap{margin:8px 0 16px}.pick-wrap .icon-toggle{width:100%;text-align:left;font-weight:800;cursor:pointer;padding:10px;background:#f2f7eb;border-radius:12px}.pick-wrap output{font-weight:900;margin-left:8px}dialog{max-height:88dvh;overflow:auto}#pairEntry{flex-direction:column;align-items:stretch}#pairEntry label{width:100%}/* Single-screen mobile dashboard: stable regions, paging instead of scrolling. */
+.btn-quiet{background:#f0f3e9;color:#376452;border:0}
+#sessionBar{display:flex;gap:7px;align-items:center;justify-content:space-between;margin:0!important}
+#sessionBar button{flex:none;min-height:42px;padding:9px 11px;font-size:15px}
+#sessionBar #topSync{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#version{margin:0!important;font-size:12px!important}
+#appSlogan{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+#listRegion{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:7px}
+#listRegion article{margin:0;min-height:56px;flex:none;height:56px;gap:8px;padding:5px 8px}
+#listRegion article b{font-size:20px;font-weight:800;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+#listRegion article b .item-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#listRegion article b small{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#listRegion article i{flex:0 0 42px;font-size:27px;line-height:42px}
+#listRegion article button{font-size:20px;min-width:91px;min-height:44px;flex:0 0 auto;padding:6px 8px;white-space:nowrap}
+#listRegion article button:disabled{font-size:15px}
+#listRegion article .detail{font-size:15px;min-width:36px!important;min-height:44px;width:38px!important;padding:4px!important}
+#listRegion .empty{padding:22px;text-align:center;font-size:19px;color:#60746b}
+.pager{justify-content:space-between;gap:7px;align-items:center}
+.pager button{min-height:44px;font-size:18px;flex:none;min-width:48px}
+.pager span{font-size:17px;font-weight:800;white-space:nowrap}
+.pager .page-prev,.pager .page-next{min-width:52px}
+.pager button:disabled{opacity:.38}
+.main-tools{display:flex;gap:7px;flex:none}
+.main-tools button{font-size:17px;min-height:44px;padding:7px;flex:1}
+#mainHeading{font-size:22px;margin:0;line-height:1.18}
+.step-box{min-height:0}
+.step-box label{display:block;font-size:18px;font-weight:700}
+.step-box input:not([type=hidden]){min-height:44px;font-size:19px;padding:8px 10px;margin:4px 0 8px}
+.stepper-bar{display:flex;justify-content:space-between;gap:7px;align-items:center;margin:9px 0}
+.stepper-bar button{min-height:44px;padding:7px 14px;font-size:18px;flex:none}
+.stepper-bar span{font-weight:800;font-size:16px}
+#iconChooser{display:flex;flex-direction:column;gap:8px}
+#iconChooser .icon-row{max-height:none;overflow:visible;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:2px}
+#iconChooser .icon-option{font-size:27px;min-height:44px;padding:4px 0}
+#iconChooser .icon-page{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#iconChooser .icon-page button{min-height:44px;font-size:18px;padding:7px 12px}
+#iconChooser h2{margin:0}
+#iconChooser .icon-page span{font-weight:800}
+#fieldRows .field-row{display:block;background:#f5f5ef;padding:6px;border-radius:10px}
+#fieldRows .field-row input{margin:3px 0}
+#fieldRows .field-row button{min-height:44px}
+.field-pager{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0}
+.field-pager button{font-size:16px;min-height:42px;padding:7px}
+.field-pager span{font-size:16px;font-weight:800}
+@media (max-width:600px) and (orientation:portrait){
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column;gap:6px;padding: max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));width:100%;max-width:600px;font-size:20px}
+header{height:auto;min-height:45px;flex:0 0 45px;font-size:25px;gap:5px}
+header #appName{font-size:24px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+header button{font-size:17px!important;padding:4px 8px;min-height:44px;margin:0!important}
+header>span:first-child{font-size:27px!important}
+#sessionBar{flex:0 0 40px}
+#sessionBar button{min-height:40px;padding:6px 9px;font-size:14px!important}
+#appSlogan{font-size:15px!important;margin:0!important;flex:0 0 auto;line-height:17px}
+#version{display:none}
+#recover{font-size:17px;min-height:40px;padding:5px;flex:none}
+#pairEntry{flex:none;margin:4px 0!important}
+#pairEntry button{font-size:21px;min-height:50px}
+#pairEntry input{font-size:18px}
+#kids{gap:7px;flex:none}
+#kids button{font-size:22px;min-height:47px;min-width:0;padding:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.paired) #kids,body:not(.paired) aside,body:not(.paired) main,body:not(.paired) nav{display:none}
+aside{margin:0;height:92px;flex:0 0 92px;padding:9px 13px;border-radius:18px}
+aside svg{right:0;width:132px;height:100%}
+#customHero{font-size:70px;right:8px;bottom:2px}
+aside #score{font-size:17px;line-height:1.05;max-width:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+aside #score strong{font-size:41px;line-height:1.03}
+main{min-height:0;flex:1;display:flex;flex-direction:column;gap:6px}
+#listRegion{flex:1}
+#listRegion article{min-height:56px;height:56px}
+footer{display:none}
+nav{position:static;transform:none;width:100%;height:58px;flex:0 0 58px;padding:4px;border-radius:15px;gap:3px;box-shadow:0 -2px 10px #173e3212}
+nav button{font-size:17px;min-height:48px;padding:3px;line-height:1.05}
+nav svg{width:21px;height:21px;margin:0 auto 3px}
+#toast{bottom:73px;max-width:95vw;white-space:normal;font-size:17px;text-align:center;z-index:1000}
+dialog{width:calc(100% - 18px);max-width:520px;max-height:calc(100dvh - 20px);padding:13px;border-radius:18px;font-size:19px;overflow-y:auto;overflow-x:hidden;}
+dialog form h2{font-size:23px;line-height:1.15;margin-bottom:10px}
+dialog form>section:last-child button{font-size:20px;min-height:46px;padding:5px}
+dialog .icon-toggle{font-size:18px;min-height:45px}
+dialog .pick-wrap{margin:4px 0 9px}
+}
+@media(max-width:350px) and (orientation:portrait){header #appName{font-size:21px}#sessionBar button{font-size:13px!important;padding:5px 6px}#sessionBar #topSync{font-size:11px}#kids button{font-size:19px}#listRegion article b{font-size:18px}#listRegion article button{font-size:18px;min-width:77px}#listRegion article i{flex-basis:35px;font-size:22px;line-height:35px}aside{flex-basis:75px;height:75px}aside #score{font-size:15px}aside #score strong{font-size:34px}#customHero{font-size:54px}.main-tools button{font-size:16px}}
+@media(max-height:760px) and (max-width:600px) and (orientation:portrait){body{gap:4px}header{flex-basis:42px;min-height:42px}header #appName{font-size:22px}#sessionBar{flex-basis:36px}#sessionBar button{min-height:36px}#appSlogan{display:none}#kids button{min-height:42px;font-size:20px}aside{height:73px;flex-basis:73px;padding:7px 12px}aside #score strong{font-size:31px}aside #score{font-size:15px}main{gap:4px}#mainHeading{font-size:19px}#listRegion article{min-height:51px;height:51px}#listRegion{gap:3px}nav{height:50px;flex-basis:50px}nav button{font-size:16px;min-height:42px}.main-tools button{min-height:40px}.pager button{min-height:40px}}
+
+#mainHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none}#mainHead h2{white-space:nowrap;flex:none}#mainHead .main-tools{gap:5px;flex:none}#mainHead .main-tools button{font-size:17px;min-height:44px;padding:5px 10px;white-space:nowrap}#mainHead .main-tools button:disabled{opacity:.4}@media(max-width:350px){#mainHead .main-tools button{font-size:16px;padding:5px 9px}#mainHeading{font-size:19px}}@media(max-height:760px) and (max-width:600px) and (orientation:portrait){#mainHead .main-tools button{min-height:40px;font-size:16px}#mainHeading{font-size:20px}}
+@media(min-height:761px) and (max-width:600px) and (orientation:portrait){#listRegion article{height:68px;min-height:68px;padding:8px 10px}#listRegion article b{font-size:22px}#listRegion article button{font-size:22px;min-height:48px;min-width:100px}#listRegion article i{font-size:30px;line-height:48px;flex-basis:48px}#listRegion article b small{font-size:14px}#kids button{font-size:23px;min-height:50px}header #appName{font-size:25px}}@media(max-height:760px) and (max-width:600px) and (orientation:portrait){body.paired #appSlogan:not([hidden]){display:block;font-size:15px!important;line-height:17px}}
+</style>
 <header><span style="color:#e89d12;font-size:31px">★</span><span id="appName">星星小隊</span><button onclick="settings()">⚙ 設定</button></header>
-<p id="appSlogan" hidden style="color:#5e7466;margin:0 0 10px;font-size:14px"></p><section style="margin-bottom:12px"><button style="font-size:15px" onclick="invite()">家庭配對</button><small id="topSync">準備連線…</small></section><p style="font-size:13px;color:#675c27;margin:4px 0">v1.1.0 家庭版 · 雲端同步</p><button id=recover hidden onclick="sendPending()">重新確認上一筆寫入</button><section id="pairEntry" hidden style="padding:12px;background:#fff;border-radius:14px"><label>家庭配對碼<input id="pairCode" type="password" autocomplete="off" placeholder="貼上家人提供的配對碼" maxlength="64"></label><button type="button" onclick="enterPair()">連接家庭</button><small>不需要你的 ChatGPT 帳號。配對碼請私下傳給家人。</small></section><section id=kids></section>
+<p id="appSlogan" hidden style="color:#5e7466;margin:0 0 10px;font-size:14px"></p><section id="sessionBar"><button class="btn-quiet" onclick="invite()">家庭配對</button><small id="topSync">準備連線…</small><button class="btn-quiet" onclick="disconnect()">登出</button></section><p id="version" style="font-size:13px;color:#675c27;margin:4px 0">v1.1.1 手機版 · 雲端同步</p><button id=recover hidden onclick="sendPending()">重新確認上一筆寫入</button><section id="pairEntry" hidden style="padding:12px;background:#fff;border-radius:14px"><label>家庭配對碼<input id="pairCode" type="password" autocomplete="off" placeholder="貼上家人提供的配對碼" maxlength="64"></label><button type="button" onclick="enterPair()">連接家庭</button><small>不需要你的 ChatGPT 帳號。配對碼請私下傳給家人。</small></section><section id=kids></section>
 <aside><svg id="defaultHero" viewBox="0 0 210 160"><path fill="#ffcc68" d="M0 160Q90 60 210 106V160"/><path fill="#8bc9a4" d="M45 160Q145 85 210 98V160"/><path fill="#57a688" d="M85 160Q160 105 210 136V160"/><g fill="#fff9df"><path d="M20 49q-14-12 3-14q8-23 24-6q20-1 16 15Z"/><path d="M167 76q-5-15 10-15q9-25 28-6l12 1v20Z"/></g><g transform="rotate(9 118 78)" stroke="#72421d" stroke-width="3" stroke-linecap="round"><path d="M102 109l-6 21h-7m42-22 6 18h7M77 86Q57 92 53 74m101 5q22 3 24-17" fill="none"/><path fill="#ffbd27" d="M106 31Q117 9 128 31L141 54L166 58Q185 62 171 78L152 96L155 121Q155 138 138 129L116 117L91 129Q75 136 79 114L81 94L62 76Q48 59 70 56L95 53Z"/><path d="M101 51l11-19" stroke="#fff3a2" stroke-width="6"/><path d="M101 73v6m30-6v6m-22 4q7 11 14 0" fill="none" stroke-width="4"/></g><path stroke="white" stroke-width="4" stroke-linecap="round" d="M164 19v14m-7-7h14M41 97v13m-6-7h12"/></svg><span id="customHero" hidden aria-hidden="true"></span><div id=score></div></aside>
 <main></main><footer><small><span id="sync">準備連線</span><br><button onclick="invite()">家庭配對</button> <button onclick="disconnect()">登出本裝置</button></small></footer><nav></nav><dialog></dialog><div hidden id=toast role=status></div>
 <script>
 
 const $=s=>document.querySelector(s),d=$('dialog'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
-let palette=[],db={names:[],log:[],tasks:[],shop:[],balances:[]},k=0,p=0,ver=-1,editing=false,reading=false,busy=false,pending=null,timer,today='',appUrl='',token='',older=[],historyCount=null;
+let page=0,capacity=5,iconTarget=null,iconPage=0,formStep=0,fieldPage=0,layoutPending=false,palette=[],db={names:[],log:[],tasks:[],shop:[],balances:[]},k=0,p=0,ver=-1,editing=false,reading=false,busy=false,pending=null,timer,today='',appUrl='',token='',older=[],historyCount=null;
 const tokenKey='family-stars-gas-prod-pair-v1';
 const statusEl=$('#sync'),local='family-stars-gas-prod-pending-v1';
 const logs=()=>{let seen=new Set();return [...db.log,...older].filter(l=>l.k===k&&!seen.has(l.id)&&seen.add(l.id))},sum=()=>db.balances?.[k]??0,done=j=>db.log.find(l=>l.k===k&&l.date===today&&l.j===j&&l.v>0);
 const rpc=(fn,arg)=>new Promise((resolve,reject)=>{let settled=false,t=setTimeout(()=>{if(!settled){settled=true;reject(Error('逾時'))}},20000);let r=google.script.run.withSuccessHandler(v=>{if(!settled){settled=true;clearTimeout(t);resolve(v)}}).withFailureHandler(e=>{if(!settled){settled=true;clearTimeout(t);reject(e)}});arg===undefined?r[fn]():r[fn](arg)});
 function notice(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,3500)}
-function state(r){if(r.unchanged){today=r.day;return}if(r.rev!==ver){older=[];historyCount=null}db=r.data;palette=r.icons||palette;ver=r.rev;today=r.day;appUrl=r.url||appUrl;$('#pairEntry').hidden=true;render()}
+function state(r){if(r.unchanged){today=r.day;return}if(r.rev!==ver){older=[];historyCount=null}db=r.data;palette=r.icons||palette;ver=r.rev;today=r.day;appUrl=r.url||appUrl;$('#pairEntry').hidden=true;document.body.classList.add('paired');render()}
 function showStatus(s){statusEl.textContent=s;$('#topSync').textContent=s}
-function clearLocked(){ver=-1;db={names:[],log:[],tasks:[],shop:[],balances:[]};older=[];historyCount=null;d.close();$('#appName').textContent='星星小隊';$('#appSlogan').textContent='';$('#appSlogan').hidden=true;$('#defaultHero').hidden=false;$('#customHero').hidden=true;kids.replaceChildren();score.textContent='請先連接家庭';$('main').replaceChildren();$('nav').replaceChildren();$('#pairEntry').hidden=false;showStatus('尚未連接家庭')}
+function clearLocked(){document.body.classList.remove('paired');page=0;ver=-1;db={names:[],log:[],tasks:[],shop:[],balances:[]};older=[];historyCount=null;d.close();$('#appName').textContent='星星小隊';$('#appSlogan').textContent='';$('#appSlogan').hidden=true;$('#defaultHero').removeAttribute('hidden');$('#customHero').hidden=true;kids.replaceChildren();score.textContent='請先連接家庭';$('main').replaceChildren();$('nav').replaceChildren();$('#pairEntry').hidden=false;showStatus('尚未連接家庭')}
 function disconnect(){if(pending||busy){notice('請先確認尚未同步的操作');return}token='';try{localStorage.removeItem(tokenKey)}catch{}clearLocked();notice('已登出本裝置')}
 function authError(e){return String(e?.message||e).includes('有效家庭配對碼')}
 function canAct(){if(busy||pending||ver<0){notice('請先完成同步');return false}return true}
@@ -39,26 +125,54 @@ function day(){return today}
 async function start(){try{try{token=localStorage.getItem(tokenKey)||''}catch{}let x=sessionStorage.getItem(local);if(x){pending=JSON.parse(x);retryPanel();await sendPending()}await pull()}catch{showStatus('請重新開啟家庭頁面')}setInterval(pull,5000);document.addEventListener('visibilitychange',pull)}
 
 const appearance=()=>db.appearance||{title:'星星小隊',slogan:'',hero:'🌟',avatars:['🐯','🐰']};
+function mobile(){return matchMedia('(max-width:600px) and (orientation:portrait)').matches}
+function scheduleLayout(){if(layoutPending||ver<0)return;layoutPending=true;requestAnimationFrame(()=>{layoutPending=false;const el=$('#listRegion');if(!el)return;let newCap=mobile()?Math.max(1,Math.floor((el.clientHeight+4)/((innerHeight<=760?51:68)+(innerHeight<=760?3:7)))):8;if(!Number.isFinite(newCap))newCap=5;newCap=Math.min(12,newCap);if(newCap!==capacity){capacity=newCap;renderList();scheduleLayout()}})}
+function jumpPage(delta){page=Math.max(0,page+delta);renderList()}
+function pickChild(i){if(k===i)return;k=i;page=0;older=[];historyCount=null;render()}
+function switchView(i){p=i;editing=false;page=0;render()}
+function flipEditing(){editing=!editing;page=0;render()}
+function itemDetail(j){const arr=p?db.shop:db.tasks;const [icon,n,v,note,hide,extra]=arr[j];ask(n,'<p style="font-size:30px">'+esc(icon)+' '+v+' ★</p>'+(note?'<p>'+esc(note)+'</p>':'')+(extra||[]).map(x=>'<p><b>'+esc(x[0])+'</b>：'+esc(x[1])+'</p>').join(''),'關閉',()=>d.close())}
+function historyRows(){return logs().map((l,i)=>({l,i})).concat([{init:true}])}
+function renderList(){
+ const list=$('#listRegion');if(!list)return;const items=p===2?historyRows():(p?db.shop:db.tasks).map((x,j)=>({x,j})).filter(o=>editing||!o.x[4]);
+ const total=Math.max(1,Math.ceil(items.length/capacity));page=Math.min(page,total-1);
+ const visible=items.slice(page*capacity,(page+1)*capacity);
+ list.innerHTML=visible.length?visible.map(o=>{
+ if(p===2){if(o.init)return '<article><b><span class="item-name">新家庭起始星星</span></b>0 ★</article>';
+ const l=o.l;return '<article><i>'+(l.v>0?'⭐':'🎁')+'</i><b><span class="item-name">'+esc(l.n)+'</span><small>'+esc(l.date)+' '+esc(l.time)+'</small></b><b style="flex:none">'+(l.v>0?'+':'')+l.v+'★</b><button onclick="undo('+o.i+')">撤銷</button></article>'}
+ const [icon,n,v,note,hide,extra]=o.x,j=o.j;
+ if(editing)return '<article><i>'+esc(icon)+'</i><b><span class="item-name">'+esc(n)+'</span><small>'+v+' ★ '+(hide?'已停用':'')+'</small></b><button onclick="custom('+j+')">編輯</button></article>';
+ let l=!p&&done(j),short=p&&v>sum();
+ return '<article><i>'+esc(icon)+'</i><b role="button" tabindex="0" aria-label="查看 '+esc(n)+' 說明" onclick="itemDetail('+j+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();itemDetail('+j+')}"><span class="item-name">'+esc(n)+'</span><small>'+(l?'✓ 已加 '+v+' 顆':p?v+' 顆星星':note?esc(note):'')+'</small></b><button '+(short?'disabled':'')+' class="'+(l||short?'':'add')+'" onclick="'+(l?'undo('+logs().indexOf(l)+')':'take('+j+')')+'">'+(l?'撤銷':short?'差 '+(v-sum())+' 顆':p?'兌換':'＋'+v+' ★')+'</button></article>';
+ }).join(''):'<p class="empty">目前沒有項目，點下方新增。</p>';
+ const pager=$('#pager');pager.innerHTML='<button class="page-prev" aria-label="上一頁" '+(page===0?'disabled':'')+' onclick="jumpPage(-1)">‹</button><span>'+String(page+1)+' / '+total+' 頁 · '+items.length+' 項</span><button class="page-next" aria-label="下一頁" '+(page+1>=total?'disabled':'')+' onclick="jumpPage(1)">›</button>';
+ const tools=$('#mainTools');tools.innerHTML=p===2?(historyCount===null||logs().length<historyCount?'<button aria-label="載入更早紀錄" onclick="moreHistory()">更早紀錄</button>':'<button disabled>已完整</button>'):'<button class="btn-quiet" aria-label="＋ 新增'+(p?'獎勵':'每日任務')+'" onclick="custom()">＋ 新增</button><button class="btn-quiet" aria-label="'+(editing?'完成編輯':'編輯名稱、星數與欄位')+'" onclick="flipEditing()">'+(editing?'完成':'編輯')+'</button>';pager.hidden=total===1;
+}
 function render(){
-const a=appearance();$('#appName').textContent=a.title;$('#appSlogan').textContent=a.slogan;$('#appSlogan').hidden=!a.slogan;$('#defaultHero').hidden=a.hero!=='🌟';$('#customHero').hidden=a.hero==='🌟';$('#customHero').textContent=a.hero;
-kids.innerHTML=db.names.map((n,i)=>'<button class="'+(i===k?'active':'')+'" onclick="k='+i+';older=[];historyCount=null;render()">'+esc(a.avatars[i]||'🌟')+' '+esc(n)+'</button>').join('')
-score.innerHTML=esc(db.names[k])+'的星星<br><strong>'+sum()+'</strong> 顆<br>今日完成 '+db.tasks.filter((a,j)=>!a[4]&&done(j)).length+' / '+db.tasks.filter(a=>!a[4]).length+' 項'
-$('nav').innerHTML=['今日任務','換獎勵','紀錄'].map((n,i)=>'<button class="'+(p===i?'on':'')+'" onclick="editing=false;p='+i+';render()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="'+['M4 3h16v18H4ZM7 12l4 4 6-8','M2 8h20v5H2ZM4 13v8h16v-8M12 21V8C0 8 7-5 12 8C17-5 24 8 12 8','M3 11a9 9 0 1 1 2 7M1 6l2 6 6-3M12 6v7l4 2'][i]+'"/></svg>'+n+'</button>').join('')
-$('main').innerHTML='<h2>'+['今日任務','換獎勵','星星紀錄'][p]+' <small>'+['完成後，點右邊加星星','確認後才會扣星星',''][p]+'</small></h2>'+(p===2?logs().map(l=>'<article><b>'+esc(l.n)+'<br><small>'+esc(l.date)+' '+esc(l.time)+'</small></b>'+(l.v>0?'+':'')+l.v+' ★<button onclick="undo('+logs().indexOf(l)+')">撤銷</button></article>').join('')+'<article>新家庭起始星星 0 ★</article>'+(historyCount===null||logs().length<historyCount?'<button style="width:100%" onclick="moreHistory()">載入更早紀錄</button>':''):(p?db.shop:db.tasks).map(([a,n,v,note,hide,extra],j)=>{if(hide&&!editing)return '';if(editing)return '<article><b>'+esc(n)+' · '+v+' ★ '+(hide?'已停用':'')+'</b><button onclick="custom('+j+')">編輯</button></article>';
-let l=!p&&done(j),short=p&&v>sum()
-return '<article><i>'+esc(a)+'</i><b>'+esc(n)+(note?'<br><small>'+esc(note)+'</small>':'')+(extra||[]).map(x=>'<br><small>'+esc(x.join(' · '))+'</small>').join('')+(p?'<br><small>'+v+' 顆星星</small>':l?'<br><small>✓ 已加 '+v+' 顆</small>':'')+'</b><button '+(short?'disabled':'')+' class="'+(l||short?'':'add')+'" onclick="'+(l?'undo('+logs().indexOf(l)+')':'take('+j+')')+'">'+(l?'撤銷':short?'差 '+(v-sum())+' 顆':p?'兌換':'＋'+v+' ★')+'</button></article>'}).join('')+'<button style="width:100%" onclick="custom()">＋ 新增'+(p?'獎勵':'每日任務')+'</button><button style="width:100%;margin-top:8px" onclick="editing=!editing;render()">'+(editing?'完成編輯':'編輯名稱、星數與欄位')+'</button>')}
-function ask(title,body,ok,fn){d.innerHTML='<form><h2>'+esc(title)+'</h2>'+body+'<section><button type=button onclick="d.close()">取消</button><button class=add>'+ok+'</button></section></form>';d.querySelector('form').onsubmit=e=>{e.preventDefault();fn(new FormData(e.target))};d.showModal()}
+const a=appearance();$('#appName').textContent=a.title;$('#appSlogan').textContent=a.slogan;$('#appSlogan').hidden=!a.slogan;$('#defaultHero').toggleAttribute('hidden',a.hero!=='🌟');$('#customHero').hidden=a.hero==='🌟';$('#customHero').textContent=a.hero;
+kids.innerHTML=db.names.map((n,i)=>'<button class="'+(i===k?'active':'')+'" onclick="pickChild('+i+')">'+esc(a.avatars[i]||'🌟')+' '+esc(n)+'</button>').join('');
+score.innerHTML=esc(db.names[k])+'的星星<br><strong>'+sum()+'</strong> 顆<br>今日完成 '+db.tasks.filter((a,j)=>!a[4]&&done(j)).length+' / '+db.tasks.filter(a=>!a[4]).length+' 項';
+$('nav').innerHTML=['今日任務','換獎勵','紀錄'].map((n,i)=>'<button class="'+(p===i?'on':'')+'" onclick="switchView('+i+')"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="'+['M4 3h16v18H4ZM7 12l4 4 6-8','M2 8h20v5H2ZM4 13v8h16v-8M12 21V8C0 8 7-5 12 8C17-5 24 8 12 8','M3 11a9 9 0 1 1 2 7M1 6l2 6 6-3M12 6v7l4 2'][i]+'"/></svg>'+n+'</button>').join('');
+$('main').innerHTML='<div id="mainHead"><h2 id="mainHeading">'+['今日任務','換獎勵','星星紀錄'][p]+'</h2><section class="main-tools" id="mainTools"></section></div><div id="listRegion"></div><section class="pager" id="pager"></section>';
+renderList();scheduleLayout();
+}
+function ask(title,body,ok,fn){formStep=0;fieldPage=0;iconTarget=null;d.innerHTML='<form novalidate><div id="formContent"><h2>'+esc(title)+'</h2>'+body+'<section id="formButtons"><button type="button" onclick="d.close()">取消</button><button class="add">'+esc(ok)+'</button></section></div><div id="iconChooser" hidden></div></form>';d.querySelector('form').onsubmit=e=>{e.preventDefault();const invalid=Array.from(e.target.elements).find(el=>el.willValidate&&!el.validity.valid);if(invalid){const step=invalid.closest('.step-box');if(step)showStep(Array.from(d.querySelectorAll('.step-box')).indexOf(step));invalid.focus();invalid.reportValidity();return}fn(new FormData(e.target))};d.showModal();showStep(0)}
+function showStep(i){const steps=Array.from(d.querySelectorAll('.step-box'));if(!steps.length)return;formStep=Math.min(Math.max(0,i),steps.length-1);steps.forEach((el,j)=>el.hidden=j!==formStep);let stepbar=d.querySelector('.stepper-bar');if(!stepbar){stepbar=document.createElement('section');stepbar.className='stepper-bar';d.querySelector('#formButtons').before(stepbar)}stepbar.innerHTML='<button type="button" '+(formStep===0?'disabled':'')+' onclick="showStep(formStep-1)">‹ 上一步</button><span>'+String(formStep+1)+' / '+steps.length+'</span><button type="button" '+(formStep===steps.length-1?'disabled':'')+' onclick="showStep(formStep+1)">下一步 ›</button>'}
+window.addEventListener('resize',scheduleLayout);if(window.visualViewport)window.visualViewport.addEventListener('resize',scheduleLayout);
 
 function take(j){if(!canAct())return;let [,n,v]=(p?db.shop:db.tasks)[j],shop=!!p,child=k;const act=()=>commit('take',{k:child,shop,j});if(shop)ask(db.names[child]+'要兌換嗎？','<p>'+esc(n)+'</p><p>扣 '+v+' 顆，還剩 '+(sum()-v)+' 顆</p>','確認兌換',act);else act()}
 function undo(i){if(!canAct())return;let l=logs()[i];if(!l)return;ask('撤銷「'+l.n+'」？','<p>撤銷後剩下 '+(sum()-l.v)+' 顆</p>','確認撤銷',()=>commit('undo',{id:l.id}))}
-function iconPicker(key,current){return '<div class="pick-wrap"><button type="button" class="icon-toggle" aria-expanded="false" onclick="togglePicker(this)">挑選可愛圖案 <output>'+esc(current)+'</output></button><input type="hidden" name="'+esc(key)+'" value="'+esc(current)+'"><div class="icon-row" hidden>'+palette.map(x=>'<button type="button" aria-label="圖案 '+esc(x)+'" aria-pressed="'+(x===current)+'" class="icon-option '+(x===current?'chosen':'')+'" onclick="pickIcon(this)">'+esc(x)+'</button>').join('')+'</div></div>'}
-function togglePicker(b){const g=b.closest('.pick-wrap').querySelector('.icon-row');g.hidden=!g.hidden;b.setAttribute('aria-expanded',String(!g.hidden))}
-function pickIcon(b){const w=b.closest('.pick-wrap'),icon=b.textContent;w.querySelector('input').value=icon;w.querySelector('output').textContent=icon;w.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('chosen',on);x.setAttribute('aria-pressed',String(on))});}
-function settings(){if(!canAct())return;const a=appearance();ask('家庭外觀與孩子暱稱','<label>網站名稱<input name="title" required maxlength="24" value="'+esc(a.title)+'"></label><label>鼓勵文字<input name="slogan" maxlength="60" value="'+esc(a.slogan)+'"></label><b>星星卡片主圖</b>'+iconPicker('hero',a.hero)+db.names.map((n,i)=>'<label>孩子 '+(i+1)+' 暱稱<input required maxlength="12" name="child'+i+'" value="'+esc(n)+'"></label>'+iconPicker('avatar'+i,a.avatars[i])).join(''),'儲存',f=>commit('profile',{title:String(f.get('title')),slogan:String(f.get('slogan')||''),hero:String(f.get('hero')),names:db.names.map((n,i)=>String(f.get('child'+i)).trim()||n),avatars:db.names.map((_,i)=>String(f.get('avatar'+i)))}))}
-
-function field(a='',b=''){$('#fields').insertAdjacentHTML('beforeend','<section><input maxlength=14 name=label placeholder="欄位名稱" value="'+esc(a)+'"><input maxlength=36 name=val placeholder="內容" value="'+esc(b)+'"><button type=button onclick="this.parentNode.remove()">移除</button></section>')}
+function iconPicker(key,current){return '<div class="pick-wrap"><button type="button" class="icon-toggle" aria-expanded="false" onclick="togglePicker(this)">挑選可愛圖案 <output>'+esc(current)+'</output></button><input type="hidden" name="'+esc(key)+'" value="'+esc(current)+'"></div>'}
+function togglePicker(b){iconTarget=b.closest('.pick-wrap');iconPage=0;d.querySelector('#formContent').hidden=true;d.querySelector('#iconChooser').hidden=false;renderIconPage()}
+function renderIconPage(){if(!iconTarget)return;const count=innerHeight<=650?18:24,max=Math.max(1,Math.ceil(palette.length/count)),current=iconTarget.querySelector('input').value;iconPage=Math.min(max-1,Math.max(0,iconPage));d.querySelector('#iconChooser').innerHTML='<h2>挑選可愛圖案</h2><div class="icon-row">'+palette.slice(iconPage*count,(iconPage+1)*count).map(x=>'<button type="button" aria-label="圖案 '+esc(x)+'" aria-pressed="'+(x===current)+'" class="icon-option '+(x===current?'chosen':'')+'" onclick="pickIcon(this)">'+esc(x)+'</button>').join('')+'</div><div class="icon-page"><button type="button" '+(iconPage===0?'disabled':'')+' onclick="iconPage--;renderIconPage()">‹ 上一頁</button><span>'+(iconPage+1)+' / '+max+'</span><button type="button" '+(iconPage===max-1?'disabled':'')+' onclick="iconPage++;renderIconPage()">下一頁 ›</button></div><button type="button" onclick="closePicker()">返回編輯</button>'}
+function closePicker(){d.querySelector('#iconChooser').hidden=true;d.querySelector('#formContent').hidden=false;iconTarget=null}
+function pickIcon(b){if(!iconTarget)return;const icon=b.textContent;iconTarget.querySelector('input').value=icon;iconTarget.querySelector('output').textContent=icon;closePicker()}
+function settings(){if(!canAct())return;const a=appearance();ask('家庭外觀與孩子暱稱','<div class="step-box"><label>網站名稱<input name="title" required maxlength="24" value="'+esc(a.title)+'"></label><label>鼓勵文字<input name="slogan" maxlength="60" value="'+esc(a.slogan)+'"></label><b>星星卡片主圖</b>'+iconPicker('hero',a.hero)+'</div>'+db.names.map((n,i)=>'<div class="step-box"><label>孩子 '+(i+1)+' 暱稱<input required maxlength="12" name="child'+i+'" value="'+esc(n)+'"></label>'+iconPicker('avatar'+i,a.avatars[i])+'</div>').join(''),'儲存',f=>commit('profile',{title:String(f.get('title')),slogan:String(f.get('slogan')||''),hero:String(f.get('hero')),names:db.names.map((n,i)=>String(f.get('child'+i)).trim()||n),avatars:db.names.map((_,i)=>String(f.get('avatar'+i)))}))}
+function renderFields(){const rows=Array.from($('#fieldRows').querySelectorAll('.field-row'));fieldPage=Math.max(0,Math.min(fieldPage,rows.length-1));rows.forEach((row,i)=>row.hidden=i!==fieldPage);$('#fieldPager').innerHTML=rows.length?'<button type="button" '+(fieldPage===0?'disabled':'')+' onclick="fieldPage--;renderFields()">‹ 上一欄</button><span>'+(fieldPage+1)+' / '+rows.length+'</span><button type="button" '+(fieldPage===rows.length-1?'disabled':'')+' onclick="fieldPage++;renderFields()">下一欄 ›</button>':'<span>尚無自訂欄位</span>'}
+function removeField(btn){btn.closest('.field-row').remove();renderFields()}
+function field(a='',b=''){const rows=$('#fieldRows');if(rows.children.length>=8){notice('最多 8 組欄位');return}rows.insertAdjacentHTML('beforeend','<div class="field-row"><label>欄位名稱<input maxlength="14" name="label" placeholder="欄位名稱" value="'+esc(a)+'"></label><label>內容<input maxlength="36" name="val" placeholder="內容" value="'+esc(b)+'"></label><button type="button" onclick="removeField(this)">移除這一欄</button></div>');fieldPage=rows.children.length-1;renderFields()}
 function custom(j){if(!canAct())return;const shop=!!p,arr=shop?db.shop:db.tasks,[icon,n,v,note,hide,extra]=arr[j]||[shop?'🎁':'🌟','',10];
-ask((n?'編輯':'新增')+(shop?'獎勵':'每日任務'),'<label>名稱<input name=n required maxlength=18 value="'+esc(n)+'"></label>'+iconPicker('icon',icon)+'<label>星星數<input name=v type=number min=1 max=999 required value="'+v+'"></label><label>說明<input name=note maxlength=40 value="'+esc(note||'')+'"></label><div id=fields></div><button type=button onclick="field()">＋ 自訂欄位</button><p><label><input style="width:auto" type=checkbox name=hide '+(hide?'checked':'')+'> 暫停使用</label></p>','儲存',f=>{editing=false;commit('edit',{shop,j:j??null,name:String(f.get('n')),icon:String(f.get('icon')),v:Number(f.get('v')),note:String(f.get('note')||''),hidden:f.has('hide'),extra:f.getAll('label').map((x,i)=>[x.trim(),f.getAll('val')[i]]).filter(x=>x[0])})});(extra||[]).forEach(x=>field(...x))}
+ask((n?'編輯':'新增')+(shop?'獎勵':'每日任務'),'<div class="step-box"><label>名稱<input name="n" required maxlength="18" value="'+esc(n)+'"></label>'+iconPicker('icon',icon)+'<label>星星數<input name="v" type="number" min="1" max="999" required value="'+v+'"></label><label>說明<input name="note" maxlength="40" value="'+esc(note||'')+'"></label><label><input style="width:auto" type="checkbox" name="hide" '+(hide?'checked':'')+'> 暫停使用</label></div><div class="step-box"><b>自訂欄位</b><div id="fieldRows"></div><div class="field-pager" id="fieldPager"></div><button type="button" onclick="field()">＋ 自訂欄位</button></div>','儲存',f=>{editing=false;commit('edit',{shop,j:j??null,name:String(f.get('n')),icon:String(f.get('icon')),v:Number(f.get('v')),note:String(f.get('note')||''),hidden:f.has('hide'),extra:f.getAll('label').map((x,i)=>[x.trim(),f.getAll('val')[i]]).filter(x=>x[0])})});(extra||[]).forEach(x=>field(...x));fieldPage=0;renderFields()}
 start();
 
 </script></html>
