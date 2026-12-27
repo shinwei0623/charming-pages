@@ -1,11 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function fixture(){
- let email='owner@example.invalid',props={},rows=[],lock=false,name='星星小隊 GAS｜私人 TEST（合成資料）',exists=false;
+ let email='owner@example.invalid',props={},rows=[],lock=false,name='星星小隊 GAS｜私人 TEST（合成資料）',exists=false,standalone=false;
  const sheet={getLastRow(){return rows.length},getRange(r,c,n,m){return {getValues(){return rows.slice(r-1,r-1+n).map(x=>x.slice(c-1,c-1+m))}}},appendRow(a){rows.push(a.slice())},setFrozenRows(){}};
  const book={getName(){return name},getId(){return 'synthetic-sheet-id'},getSheetByName(){return exists?sheet:null},insertSheet(){exists=true;return sheet}};
- const c=vm.createContext({Date,JSON,Error,Number,String,Array,PropertiesService:{getScriptProperties(){return{getProperty:k=>props[k],setProperty:(k,v)=>{props[k]=v},setProperties:o=>Object.assign(props,o)}}},Session:{getActiveUser:()=>({getEmail:()=>email}),getEffectiveUser:()=>({getEmail:()=> 'owner@example.invalid'})},SpreadsheetApp:{getActiveSpreadsheet:()=>book,openById:id=>{assert.equal(id,'synthetic-sheet-id');return book},flush(){}},LockService:{getScriptLock:()=>({waitLock(){assert(!lock);lock=true},releaseLock(){assert(lock);lock=false}})},Utilities:{formatDate:(d,z,fmt)=>fmt==='HH:mm'?'08:00':'2026-12-27'},ScriptApp:{getService:()=>({getUrl:()=>'https://example.invalid'})},Logger:{log(){}}});
+ const c=vm.createContext({Date,JSON,Error,Number,String,Array,PropertiesService:{getScriptProperties(){return{getProperty:k=>props[k],setProperty:(k,v)=>{props[k]=v},setProperties:o=>Object.assign(props,o)}}},Session:{getActiveUser:()=>({getEmail:()=>email}),getEffectiveUser:()=>({getEmail:()=> 'owner@example.invalid'})},SpreadsheetApp:{getActiveSpreadsheet:()=>standalone?null:book,openById:id=>{assert.equal(id,'synthetic-sheet-id');return book},flush(){}},LockService:{getScriptLock:()=>({waitLock(){assert(!lock);lock=true},releaseLock(){assert(lock);lock=false}})},Utilities:{formatDate:(d,z,fmt)=>fmt==='HH:mm'?'08:00':'2026-12-27'},ScriptApp:{getService:()=>({getUrl:()=>'https://example.invalid'})},Logger:{log(){}}});
  vm.runInContext(fs.readFileSync('Code.gs','utf8'),c);
- let n=0;const req=(action,args,rev=rows.length-2,id)=>({action,args,rev,id:id||'request-synthetic-'+String(++n).padStart(5,'0')});return {c,rows,req,props,actor:v=>email=v,rename:v=>name=v};
+ let n=0;const req=(action,args,rev=rows.length-2,id)=>({action,args,rev,id:id||'request-synthetic-'+String(++n).padStart(5,'0')});return {c,rows,req,props,actor:v=>email=v,rename:v=>name=v,standalone:()=>standalone=true};
 }
 test('未初始化不會建立分頁',()=>{let f=fixture();assert.throws(()=>f.c.getStars());assert.equal(f.rows.length,0)});
 test('非擁有者拒絕安裝',()=>{let f=fixture();f.actor('visitor@example.invalid');assert.throws(()=>f.c.setupTest());assert.equal(f.rows.length,0)});
@@ -20,3 +20,6 @@ test('兌換、撤銷及舊快照保留',()=>{let f=fixture();f.c.setupTest();le
 test('編輯自訂欄、暫停，非法欄位拒絕',()=>{let f=fixture();f.c.setupTest();let a=f.c.mutateStars(f.req('edit',{shop:false,j:null,name:'任務',v:3,note:'',hidden:true,extra:[['類別','測試']]}));assert(a.ok);assert.equal(a.data.tasks.at(-1)[5][0][1],'測試');assert(f.c.mutateStars(f.req('take',{k:0,shop:false,j:5})).rejected);assert(f.c.mutateStars(f.req('edit',{shop:false,j:null,name:'壞',v:-1,extra:[]})).rejected)});
 test('欄位與版本破壞時拒絕',()=>{let f=fixture();f.c.setupTest();f.rows[0][0]='bad';assert.throws(()=>f.c.getStars());f.rows[0][0]='版本';f.rows[1][0]=1;assert.throws(()=>f.c.getStars())});
 test('HTML JS syntax and handler / no prior backend',()=>{let h=fs.readFileSync('Index.html','utf8'),js=h.match(/<script>([\s\S]*)<\/script>/)[1];new vm.Script(js);assert(h.includes('withSuccessHandler'));assert(h.includes('withFailureHandler'));assert(!h.includes('supabase.co'));assert(!h.includes('sb_publishable_'));assert(!h.includes('starRoomV2'));assert.equal(JSON.parse(fs.readFileSync('appsscript.json')).webapp.access,'MYSELF')});
+
+
+test('獨立專案必須先指定正確測試表與 owner',()=>{let f=fixture();f.standalone();assert.throws(()=>f.c.setupTest());f.props.SHEET_ID='synthetic-sheet-id';f.props.OWNER_EMAIL='other@example.invalid';assert.throws(()=>f.c.setupTest());assert.equal(f.rows.length,0);f.props.OWNER_EMAIL='owner@example.invalid';f.c.setupTest();assert.equal(f.rows.length,2)});

@@ -1,8 +1,8 @@
-/** 星星小隊 GAS v0.4.0 PRIVATE TEST — 僅合成資料 */
-const VERSION_='0.4.0-private-test', TAB_='星星事件簿', HEAD_=['版本','請求識別碼','時間','操作','事件簽章','狀態快照'];
+/** 星星小隊 GAS v0.4.1 PRIVATE TEST — 僅合成資料 */
+const VERSION_='0.4.1-private-test', TAB_='星星事件簿', HEAD_=['版本','請求識別碼','時間','操作','事件簽章','狀態快照'];
 function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('星星小隊｜私人 TEST');}
 function initScriptPropertiesTemplate(){
-  if(!email_()||email_()!==String(Session.getEffectiveUser().getEmail()||'').toLowerCase()||!SpreadsheetApp.getActiveSpreadsheet())throw Error('請在私人試算表編輯器執行');
+  if(!email_()||email_()!==String(Session.getEffectiveUser().getEmail()||'').toLowerCase())throw Error('請由編輯器擁有者執行');
   const p=PropertiesService.getScriptProperties();if(!p.getProperty('SHEET_ID'))p.setProperty('SHEET_ID','請貼上試算表 ID');
   if(!p.getProperty('OWNER_EMAIL'))p.setProperty('OWNER_EMAIL','請貼上擁有者 Email');
   Logger.log('專案設定 → 指令碼屬性：填寫 SHEET_ID、OWNER_EMAIL；或在本測試試算表的綁定專案執行 setupTest。');
@@ -14,7 +14,10 @@ function sheet_(){const p=PropertiesService.getScriptProperties(),id=p.getProper
 function setupTest(){
   const a=email_(),eff=String(Session.getEffectiveUser().getEmail()||'').toLowerCase();
   if(!a||a!==eff)throw Error('僅擁有者可初始化');
-  const ss=SpreadsheetApp.getActiveSpreadsheet();if(!ss||!ss.getName().startsWith('星星小隊 GAS｜私人 TEST'))throw Error('只允許綁定至指定私人 TEST 試算表');
+  const cfg=PropertiesService.getScriptProperties(),configuredId=cfg.getProperty('SHEET_ID'),configuredOwner=cfg.getProperty('OWNER_EMAIL');
+  let ss=SpreadsheetApp.getActiveSpreadsheet();
+  if(!ss){if(!configuredId||configuredId.startsWith('請貼上')||configuredOwner!==a)throw Error('獨立專案請先設定 SHEET_ID 與 OWNER_EMAIL');ss=SpreadsheetApp.openById(configuredId);}
+  if(!ss||!ss.getName().startsWith('星星小隊 GAS｜私人 TEST'))throw Error('只允許指定私人 TEST 試算表');
   return withLock_(()=>{const p=PropertiesService.getScriptProperties(),o=p.getProperty('OWNER_EMAIL'),id=p.getProperty('SHEET_ID');
     if(o&&!o.startsWith('請貼上')&&o!==a)throw Error('擁有者不符');
     if(id&&!id.startsWith('請貼上')&&id!==ss.getId())throw Error('資料來源不符');
@@ -66,3 +69,4 @@ function mutateStars(x){
     return {...dto_({rev:r.rev+1,data}),ok:true};
   });
 }
+
