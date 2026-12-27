@@ -87,9 +87,40 @@ dialog .pick-wrap{margin:4px 0 9px}
 
 #mainHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none}#mainHead h2{white-space:nowrap;flex:none}#mainHead .main-tools{gap:5px;flex:none}#mainHead .main-tools button{font-size:17px;min-height:44px;padding:5px 10px;white-space:nowrap}#mainHead .main-tools button:disabled{opacity:.4}@media(max-width:350px){#mainHead .main-tools button{font-size:16px;padding:5px 9px}#mainHeading{font-size:19px}}@media(max-height:760px) and (max-width:600px) and (orientation:portrait){#mainHead .main-tools button{min-height:40px;font-size:16px}#mainHeading{font-size:20px}}
 @media(min-height:761px) and (max-width:600px) and (orientation:portrait){#listRegion article{height:68px;min-height:68px;padding:8px 10px}#listRegion article b{font-size:22px}#listRegion article button{font-size:22px;min-height:48px;min-width:100px}#listRegion article i{font-size:30px;line-height:48px;flex-basis:48px}#listRegion article b small{font-size:14px}#kids button{font-size:23px;min-height:50px}header #appName{font-size:25px}}@media(max-height:760px) and (max-width:600px) and (orientation:portrait){body.paired #appSlogan:not([hidden]){display:block;font-size:15px!important;line-height:17px}}
+
+/* Actual GAS mobile viewport: use every available pixel and distribute cards, not empty space. */
+@media (max-width:600px) and (orientation:portrait){
+ body{max-width:none;margin:0 auto;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));background:linear-gradient(165deg,#fffdf6 0%,#f3f8ed 100%)}
+ header #appName{font-size:clamp(24px,6.6vw,29px)}
+ header button{background:#e7efe6;color:#176954;font-size:17px!important;border-radius:13px}
+ #sessionBar{border-radius:14px;background:#edf4eb;padding:0 4px}
+ #sessionBar #topSync{font-weight:700;color:#36614e}
+ #appSlogan:not([hidden]){font-size:16px!important;line-height:19px!important;color:#456853}
+ #kids button{font-weight:900;box-shadow:0 2px 5px #163e3212}
+ aside{background:linear-gradient(118deg,#ffe394,#ffe9a8);box-shadow:0 3px 10px #caa44a35}
+ #score strong{letter-spacing:-1px!important}
+ #listRegion{display:grid;grid-template-rows:repeat(var(--rows,1),minmax(0,1fr));grid-auto-flow:row;align-content:stretch;align-items:stretch;min-height:0}
+ #listRegion article{height:auto!important;min-height:0!important;align-self:stretch;width:100%;margin:0;overflow:hidden;gap:9px;border:1px solid #e4ebdf;box-shadow:0 3px 8px #17412d0d;border-radius:17px;padding:8px 10px}
+ #listRegion article b{font-size:clamp(20px,5.65vw,24px);font-weight:850;line-height:1.15}
+ #listRegion article b small{font-size:15px;line-height:1.2}
+ #listRegion article button{height:100%;max-height:58px;min-height:44px;font-size:clamp(20px,5.7vw,25px);min-width:clamp(82px,25vw,112px);border-radius:14px}
+ #listRegion article button:disabled{font-size:16px}
+ #listRegion article i{flex-basis:clamp(38px,12vw,51px);font-size:clamp(25px,7vw,32px);line-height:clamp(38px,12vw,51px);min-width:0}
+ #listRegion article .item-name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+ #listRegion article b small:empty{display:none}
+ #listRegion.few-rows article{padding:10px;align-self:stretch;background:linear-gradient(140deg,#fff,#f3f8ee)}
+ #mainHead h2{font-size:24px;letter-spacing:-.3px}
+ #mainHead .main-tools button{font-size:18px}
+ nav{border:1px solid #d9e6d8;background:#fff;box-shadow:0 -3px 12px #254c3416}
+ nav button{font-size:19px;font-weight:850}
+ #pager span{font-size:18px}
+}
+@media(max-width:350px) and (orientation:portrait){header #appName{font-size:22px}#listRegion article{padding:5px 7px;gap:6px}#listRegion article b{font-size:19px}#listRegion article button{font-size:19px;min-width:76px}#listRegion article i{flex-basis:35px;font-size:24px;line-height:35px}#listRegion article b small{font-size:13px}#mainHead h2{font-size:20px}#mainHead .main-tools button{font-size:16px}nav button{font-size:16px}}
+@media(max-height:760px) and (max-width:600px) and (orientation:portrait){#listRegion article{padding:4px 8px}#listRegion article b{font-size:clamp(19px,5.2vw,22px)}#listRegion article button{font-size:clamp(19px,5.4vw,22px);max-height:48px;min-height:42px}#listRegion article i{line-height:40px;flex-basis:40px;font-size:27px}#listRegion article b small{font-size:13px}#mainHead h2{font-size:22px}#mainHead .main-tools button{font-size:17px}nav button{font-size:17px}}
+@media(min-height:761px) and (max-width:600px) and (orientation:portrait){aside{height:112px;flex-basis:112px;padding:12px 16px}aside svg{width:180px}#customHero{font-size:86px}aside #score{font-size:18px}aside #score strong{font-size:48px}}
 </style>
 <header><span style="color:#e89d12;font-size:31px">★</span><span id="appName">星星小隊</span><button onclick="settings()">⚙ 設定</button></header>
-<p id="appSlogan" hidden style="color:#5e7466;margin:0 0 10px;font-size:14px"></p><section id="sessionBar"><button class="btn-quiet" onclick="invite()">家庭配對</button><small id="topSync">準備連線…</small><button class="btn-quiet" onclick="disconnect()">登出</button></section><p id="version" style="font-size:13px;color:#675c27;margin:4px 0">v1.1.1 手機版 · 雲端同步</p><button id=recover hidden onclick="sendPending()">重新確認上一筆寫入</button><section id="pairEntry" hidden style="padding:12px;background:#fff;border-radius:14px"><label>家庭配對碼<input id="pairCode" type="password" autocomplete="off" placeholder="貼上家人提供的配對碼" maxlength="64"></label><button type="button" onclick="enterPair()">連接家庭</button><small>不需要你的 ChatGPT 帳號。配對碼請私下傳給家人。</small></section><section id=kids></section>
+<p id="appSlogan" hidden style="color:#5e7466;margin:0 0 10px;font-size:14px"></p><section id="sessionBar"><button class="btn-quiet" onclick="invite()">家庭配對</button><small id="topSync">準備連線…</small><button class="btn-quiet" onclick="disconnect()">登出</button></section><p id="version" style="font-size:13px;color:#675c27;margin:4px 0">v1.1.2 滿版手機版 · 雲端同步</p><button id=recover hidden onclick="sendPending()">重新確認上一筆寫入</button><section id="pairEntry" hidden style="padding:12px;background:#fff;border-radius:14px"><label>家庭配對碼<input id="pairCode" type="password" autocomplete="off" placeholder="貼上家人提供的配對碼" maxlength="64"></label><button type="button" onclick="enterPair()">連接家庭</button><small>不需要你的 ChatGPT 帳號。配對碼請私下傳給家人。</small></section><section id=kids></section>
 <aside><svg id="defaultHero" viewBox="0 0 210 160"><path fill="#ffcc68" d="M0 160Q90 60 210 106V160"/><path fill="#8bc9a4" d="M45 160Q145 85 210 98V160"/><path fill="#57a688" d="M85 160Q160 105 210 136V160"/><g fill="#fff9df"><path d="M20 49q-14-12 3-14q8-23 24-6q20-1 16 15Z"/><path d="M167 76q-5-15 10-15q9-25 28-6l12 1v20Z"/></g><g transform="rotate(9 118 78)" stroke="#72421d" stroke-width="3" stroke-linecap="round"><path d="M102 109l-6 21h-7m42-22 6 18h7M77 86Q57 92 53 74m101 5q22 3 24-17" fill="none"/><path fill="#ffbd27" d="M106 31Q117 9 128 31L141 54L166 58Q185 62 171 78L152 96L155 121Q155 138 138 129L116 117L91 129Q75 136 79 114L81 94L62 76Q48 59 70 56L95 53Z"/><path d="M101 51l11-19" stroke="#fff3a2" stroke-width="6"/><path d="M101 73v6m30-6v6m-22 4q7 11 14 0" fill="none" stroke-width="4"/></g><path stroke="white" stroke-width="4" stroke-linecap="round" d="M164 19v14m-7-7h14M41 97v13m-6-7h12"/></svg><span id="customHero" hidden aria-hidden="true"></span><div id=score></div></aside>
 <main></main><footer><small><span id="sync">準備連線</span><br><button onclick="invite()">家庭配對</button> <button onclick="disconnect()">登出本裝置</button></small></footer><nav></nav><dialog></dialog><div hidden id=toast role=status></div>
 <script>
@@ -136,7 +167,7 @@ function historyRows(){return logs().map((l,i)=>({l,i})).concat([{init:true}])}
 function renderList(){
  const list=$('#listRegion');if(!list)return;const items=p===2?historyRows():(p?db.shop:db.tasks).map((x,j)=>({x,j})).filter(o=>editing||!o.x[4]);
  const total=Math.max(1,Math.ceil(items.length/capacity));page=Math.min(page,total-1);
- const visible=items.slice(page*capacity,(page+1)*capacity);
+ const visible=items.slice(page*capacity,(page+1)*capacity);list.style.setProperty('--rows',String(Math.max(1,visible.length)));list.classList.toggle('few-rows',visible.length<3);
  list.innerHTML=visible.length?visible.map(o=>{
  if(p===2){if(o.init)return '<article><b><span class="item-name">新家庭起始星星</span></b>0 ★</article>';
  const l=o.l;return '<article><i>'+(l.v>0?'⭐':'🎁')+'</i><b><span class="item-name">'+esc(l.n)+'</span><small>'+esc(l.date)+' '+esc(l.time)+'</small></b><b style="flex:none">'+(l.v>0?'+':'')+l.v+'★</b><button onclick="undo('+o.i+')">撤銷</button></article>'}

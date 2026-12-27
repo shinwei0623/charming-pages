@@ -1,4 +1,4 @@
-# 星星小隊 GAS v1.1.1 手機專屬畫面（後端 v1.1.0 不變）
+# 星星小隊 GAS v1.1.2 滿版手機畫面
 
 獨立 Google Apps Script + 擁有者私有試算表，沿用 v0.5.0 經實際 GAS 驗證的配對、雙手機同步、任務、兌換、撤銷與自訂欄位。原站、原家庭資料及合成 TEST 一律保留。新家庭預設兩個可編輯暱稱、零顆星星、通用任務與獎勵。不得拿正式家庭資料跑測試。
 
@@ -20,3 +20,6 @@
 
 ## v1.1.1 手機單屏更新
 只改 Index.html（不改 Code.gs、OAuth、配對、試算表、事件格式及登入 storage keys）。手機直式以 100dvh、安全區、固定底部導覽、20–23px 任務文字與大觸控按鈕為主；依實際可用高度自動分頁。圖案以分頁選取、家庭設定和自訂欄位多步驟呈現，不需滑動清單。桌面維持原有入口。小螢幕／軟鍵盤顯示時，表單仍保留必要的內部捲動作為無障礙備援。換頁不寫資料。測試使用 320×568、375×667、390×844、430×932 四尺寸：主畫面無水平或垂直溢出且完整任務可分頁訪問；雙隔離瀏覽器同步仍驗證。
+
+## v1.1.2 手機真實 viewport 修正
+根據使用者手機實際截圖，GAS 外層頁面未套用 HTML 內 viewport，桌面寬度縮放造成中央狹窄與下方大量空白。依 Google [HtmlOutput.addMetaTag 文件](https://developers.google.com/apps-script/reference/html/html-output#addmetatagname,-content)，在 doGet 透過 HtmlOutput.addMetaTag 注入 width=device-width、initial-scale=1、viewport-fit=cover，保留可縮放的無障礙預設。手機清單使用實際可用高度等分卡片，放大文字、圖示、星星卡及按鈕，移除多餘空白，以原連結更新。測試包含真實 mobile context、模擬 GAS 外層頁面 + 沙盒 iframe（內部 viewport 移除，驗證伺服器的 meta 有效）、未加入 meta 時重現 980px 類桌面 viewport，加入後使用 393px 全寬及 674px 可用高度。測試資料全為合成。除 doGet 的輸出 meta / 版本號外，伺服器資料、OAuth、配對與資料頁不變。
