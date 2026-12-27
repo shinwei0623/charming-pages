@@ -1,5 +1,5 @@
 /** 星星小隊 GAS v1.0.0 — 獨立家庭正式版 */
-const VERSION_='1.0.0-family-prod', BOOK_='星星小隊 GAS｜正式家庭資料', TAB_='星星事件簿', HEAD_=['版本','請求識別碼','時間','操作','事件簽章','狀態快照'];
+const VERSION_='1.1.0-family-prod', BOOK_='星星小隊 GAS｜正式家庭資料', TAB_='星星事件簿', HEAD_=['版本','請求識別碼','時間','操作','事件簽章','狀態快照'];
 function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('星星小隊｜家庭版');}
 function initScriptPropertiesTemplate(){
   if(!email_()||email_()!==String(Session.getEffectiveUser().getEmail()||'').toLowerCase())throw Error('請由編輯器擁有者執行');
@@ -43,7 +43,9 @@ function setupProduction(){
     read_(sh);return '家庭正式版已初始化';
   })
 }
-function seed_(){return {names:['小虎','小兔'],log:[],tasks:[['🎒','整理書包',5],['✏️','完成功課',10],['📚','閱讀 20 分鐘',10],['🧹','幫忙做家事',10],['🪥','睡前刷牙',5]],shop:[['🍦','選一次點心',30],['🎮','遊戲 20 分鐘',50],['🍿','挑一部家庭電影',80]]}}
+const ICONS_=['🌟','⭐','🐯','🐰','🐻','🐼','🐱','🐶','🦊','🐨','🐹','🦁','🦄','🐲','🐸','🐧','🐥','🦋','🐙','🐬','🐝','🦖','🦕','🦉','🎒','📚','✏️','📝','🧹','🪥','🛏️','🧸','🏀','⚽','🎨','🎵','🎹','🧩','🚲','🛝','🛼','🏊','🏆','🎮','🎁','🎈','🎀','🎂','🍦','🍿','🍎','🍓','🍉','🍇','🧁','🍪','🌈','🌻','🌷','🌙','☀️','🚀','🛸','🏰','🎠','💎','💖','🍀','🪴','🫧','🧠','🦷','💧','🍽️','👟','🧦','👕','🧼','🛒','📖','💪','🤝'];
+function icon_(x){if(typeof x!=='string'||!ICONS_.includes(x))throw Error('請選擇內建圖案');return x}
+function seed_(){return {names:['小虎','小兔'],appearance:{title:'星星小隊',slogan:'每天一點努力，收集好多星星！',hero:'🌟',avatars:['🐯','🐰']},log:[],tasks:[['🎒','整理書包',5],['✏️','完成功課',10],['📚','閱讀 20 分鐘',10],['🧹','幫忙做家事',10],['🪥','睡前刷牙',5]],shop:[['🍦','選一次點心',30],['🎮','遊戲 20 分鐘',50],['🍿','挑一部家庭電影',80]]}}
 function verifyHeaders_(sh){const h=sh.getRange(1,1,1,HEAD_.length).getValues()[0];if(JSON.stringify(h)!==JSON.stringify(HEAD_))throw Error('欄位不符，停止讀寫');}
 function read_(sh){
   verifyHeaders_(sh);const n=sh.getLastRow();if(n<2||n>100002)throw Error('事件簿需維護，停止讀寫');
@@ -58,7 +60,7 @@ function read_(sh){
   }
   return {rows,rev:rows.at(-1)[0],data};
 }
-function dto_(r){const today=day_(),s=r.data,latest=s.log.slice(0,200),ids=new Set(latest.map(l=>l.id));return {version:VERSION_,rev:r.rev,data:{...s,log:[...latest,...s.log.filter(l=>l.date===today&&!ids.has(l.id))],historyCount:s.log.length,balances:s.names.map((_,k)=>point_(s,k))},day:today,url:ScriptApp.getService().getUrl()||''}}
+function dto_(r){const today=day_(),s=r.data,latest=s.log.slice(0,200),ids=new Set(latest.map(l=>l.id));return {version:VERSION_,rev:r.rev,data:{...s,log:[...latest,...s.log.filter(l=>l.date===today&&!ids.has(l.id))],historyCount:s.log.length,balances:s.names.map((_,k)=>point_(s,k))},icons:ICONS_,day:today,url:ScriptApp.getService().getUrl()||''}}
 function day_(){return Utilities.formatDate(new Date(),'Asia/Taipei','yyyy-MM-dd')}
 function point_(s,k){return s.log.filter(l=>l.k===k).reduce((n,l)=>n+l.v,0)}
 function str_(x,max,allowEmpty=false){if(typeof x!=='string'||x.length>max||(!allowEmpty&&!x.trim())||/[\u0000-\u001f]/.test(x))throw Error('欄位格式錯誤');return x.trim()}
@@ -67,7 +69,8 @@ function canonical_(x){const a=x.args;if(!a||typeof a!=='object'||Array.isArray(
  let args;if(x.action==='take')args={k:a.k,shop:a.shop===true,j:a.j};
  else if(x.action==='undo')args={id:a.id};
  else if(x.action==='rename')args={names:a.names};
- else if(x.action==='edit')args={shop:a.shop===true,j:a.j,name:a.name,v:a.v,note:a.note||'',hidden:a.hidden===true,extra:a.extra};
+ else if(x.action==='profile')args={names:a.names,title:a.title,slogan:a.slogan,hero:a.hero,avatars:a.avatars};
+ else if(x.action==='edit')args={shop:a.shop===true,j:a.j,name:a.name,v:a.v,note:a.note||'',hidden:a.hidden===true,extra:a.extra,...(a.icon===undefined?{}:{icon:a.icon})};
  else throw Error('不支援的操作');
  // Only valid scalar fields and bounded strings/arrays are preserved. No incoming auth token is copied into journal.
  return {id:x.id,rev:x.rev,action:x.action,args};
@@ -83,6 +86,9 @@ function apply_(data,action,args,id,today,time,replay=false){
     s.log.unshift({id,n,k,j,v:shop?-v:v,date:today,time:time||Utilities.formatDate(new Date(),'Asia/Taipei','HH:mm')});
   }else if(action==='undo'){
     let j=s.log.findIndex(l=>l.id===args.id);idx_(j,s.log.length);const l=s.log[j];if(point_(s,l.k)-l.v<0)throw Error('撤銷後星星不足');s.log.splice(j,1);
+  }else if(action==='profile'){
+    if(!Array.isArray(args.names)||args.names.length!==s.names.length||!Array.isArray(args.avatars)||args.avatars.length!==s.names.length)throw Error('孩子欄位不符');
+    s.names=args.names.map(n=>str_(n,12));s.appearance={title:str_(args.title,24),slogan:str_(args.slogan,60,true),hero:icon_(args.hero),avatars:args.avatars.map(icon_)};
   }else if(action==='rename'){
     if(!Array.isArray(args.names)||args.names.length!==s.names.length)throw Error('姓名數不符');s.names=args.names.map(n=>str_(n,12));
   }else if(action==='edit'){
@@ -90,7 +96,7 @@ function apply_(data,action,args,id,today,time,replay=false){
     const name=str_(args.name,18),v=args.v;if(!Number.isInteger(v)||v<1||v>999)throw Error('星星數錯誤');
     if(arr.length>=50&&j===arr.length)throw Error('項目已滿');if(arr.some((x,i)=>i!==j&&x[1]===name))throw Error('名稱重複');
     if(!Array.isArray(args.extra)||args.extra.length>8)throw Error('自訂欄位過多');const extras=args.extra.map(x=>{if(!Array.isArray(x)||x.length!==2)throw Error('自訂欄位格式錯誤');return [str_(x[0],14),str_(x[1],36,true)]});
-    arr[j]=[arr[j]?.[0]||(shop?'🎁':'🌟'),name,v,str_(args.note||'',40,true),args.hidden===true,extras];
+    arr[j]=[args.icon===undefined?(arr[j]?.[0]||(shop?'🎁':'🌟')):icon_(args.icon),name,v,str_(args.note||'',40,true),args.hidden===true,extras];
   }else throw Error('不支援的操作');
   return s;
 }
