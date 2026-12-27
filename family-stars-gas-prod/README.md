@@ -1,4 +1,4 @@
-# 星星小隊 GAS v1.1.2 滿版手機畫面
+# 星星小隊 GAS v1.1.3 每日經文與聖詩鋼琴
 
 獨立 Google Apps Script + 擁有者私有試算表，沿用 v0.5.0 經實際 GAS 驗證的配對、雙手機同步、任務、兌換、撤銷與自訂欄位。原站、原家庭資料及合成 TEST 一律保留。新家庭預設兩個可編輯暱稱、零顆星星、通用任務與獎勵。不得拿正式家庭資料跑測試。
 
@@ -23,3 +23,10 @@
 
 ## v1.1.2 手機真實 viewport 修正
 根據使用者手機實際截圖，GAS 外層頁面未套用 HTML 內 viewport，桌面寬度縮放造成中央狹窄與下方大量空白。依 Google [HtmlOutput.addMetaTag 文件](https://developers.google.com/apps-script/reference/html/html-output#addmetatagname,-content)，在 doGet 透過 HtmlOutput.addMetaTag 注入 width=device-width、initial-scale=1、viewport-fit=cover，保留可縮放的無障礙預設。手機清單使用實際可用高度等分卡片，放大文字、圖示、星星卡及按鈕，移除多餘空白，以原連結更新。測試包含真實 mobile context、模擬 GAS 外層頁面 + 沙盒 iframe（內部 viewport 移除，驗證伺服器的 meta 有效）、未加入 meta 時重現 980px 類桌面 viewport，加入後使用 393px 全寬及 674px 可用高度。測試資料全為合成。除 doGet 的輸出 meta / 版本號外，伺服器資料、OAuth、配對與資料頁不變。
+
+## v1.1.3｜每日經文與聖詩鋼琴
+- 42 節箴言／詩篇（繁體中文和合本；[eBible public domain 版本](https://ebible.org/cmn-cu89t/copyright.htm)），依後端 Asia/Taipei 日期輪替，兩支手機同一天相同；內容純前端，不讀寫家庭資料。
+- 10 首歷史公版聖詩，由樂譜轉為瀏覽器本機合成鋼琴音色（不是現代商業錄音）；開始播放須點擊，隨機洗牌一輪播完才重新洗牌，曲目不連續重複。切換曲目、停止、音量及樂譜來源在經文面板；切換至背景、登出或配對失效停止音樂。音樂不需要第三方 API 或傳輸家庭資料。
+- 曲目及來源：奇異恩典（William Walker, [Southern Harmony 1854 修訂版第8頁](https://hymnary.org/hymn/SH1835/8)；[樂譜掃描](https://ccel.org/ccel/walker/harmony2/files/png75/NewBritain.png)）。其餘為 [The Army and Navy Hymnal，The Century Co. 1920 年版](https://en.wikisource.org/wiki/The_Army_and_Navy_Hymnal)，依 Wikisource 對應頁面的原譜數位轉錄（出處見曲目資料；非現代編曲或錄音）：聖哉聖哉聖哉 #4、與我同住 #9、更親近我主 #87、萬古磐石 #91、我時刻需要主 #89、願主與你同在 #16、平安夜 #37、普世歡騰 #31、三一頌 #18。以原譜音高與節奏轉成簡化鍵盤演奏；未經專業演奏者逐音核對。
+- 前端可見區域實測（合成家庭資料）：320×568、375×667、390×844、430×932；GAS 外層 iframe 模擬 393×674，無上下左右頁面捲動、必要時任務分頁，維持上版的 viewport 設定。24 個後端單元測試與兩隔離 Chromium 瀏覽器（含 Web Audio 播放、停止、換曲、日期切換、10 曲洗牌、配對雙機同步）通過；實體 iPhone 聲音仍待使用者驗證。
+- 資料、權限、Script Properties、部署身分不變；未更動任何家庭事件。

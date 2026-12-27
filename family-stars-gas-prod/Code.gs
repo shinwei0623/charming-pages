@@ -1,5 +1,5 @@
-/** 星星小隊 GAS v1.1.2 — 獨立家庭正式版 */
-const VERSION_='1.1.2-family-prod', BOOK_='星星小隊 GAS｜正式家庭資料', TAB_='星星事件簿', HEAD_=['版本','請求識別碼','時間','操作','事件簽章','狀態快照'];
+/** 星星小隊 GAS v1.1.3 — 獨立家庭正式版 */
+const VERSION_='1.1.3-family-prod', BOOK_='星星小隊 GAS｜正式家庭資料', TAB_='星星事件簿', HEAD_=['版本','請求識別碼','時間','操作','事件簽章','狀態快照'];
 function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('星星小隊｜家庭版').addMetaTag('viewport','width=device-width, initial-scale=1, viewport-fit=cover');}
 function initScriptPropertiesTemplate(){
   if(!email_()||email_()!==String(Session.getEffectiveUser().getEmail()||'').toLowerCase())throw Error('請由編輯器擁有者執行');
